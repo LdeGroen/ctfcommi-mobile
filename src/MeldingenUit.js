@@ -37,9 +37,11 @@ export default function MeldingenUit() {
 
     const aanzetten = async () => {
         if (stand === 'undetermined') {
-            const token = await registerForPush();
-            if (token) { setStand('granted'); return; }
-            kijk();
+            try {
+                const { status } = await Notifications.requestPermissionsAsync();
+                if (status === 'granted') registerForPush();
+                setStand(status);
+            } catch (e) { kijk(); }
             return;
         }
         Linking.openSettings();
