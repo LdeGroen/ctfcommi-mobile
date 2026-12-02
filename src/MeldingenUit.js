@@ -16,10 +16,14 @@ import { registerForPush } from './push';
  */
 export default function MeldingenUit() {
     const [stand, setStand] = useState(null); // null | 'granted' | 'denied' | 'undetermined'
+    // Mag de app het nog vragen? Android 13+ zegt 'denied' ook als er nog
+    // nooit gevraagd is; dan is canAskAgain waar.
+    const [magVragen, setMagVragen] = useState(false);
 
     const kijk = useCallback(async () => {
         try {
-            const { status } = await Notifications.getPermissionsAsync();
+            const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+            setMagVragen(!!canAskAgain);
             setStand((oud) => {
                 if (status === 'granted' && oud && oud !== 'granted') registerForPush();
                 return status;
@@ -36,10 +40,11 @@ export default function MeldingenUit() {
     if (!stand || stand === 'granted') return null;
 
     const aanzetten = async () => {
-        if (stand === 'undetermined') {
+        if (magVragen) {
             try {
-                const { status } = await Notifications.requestPermissionsAsync();
+                const { status, canAskAgain } = await Notifications.requestPermissionsAsync();
                 if (status === 'granted') registerForPush();
+                setMagVragen(!!canAskAgain);
                 setStand(status);
             } catch (e) { kijk(); }
             return;
@@ -57,8 +62,8 @@ export default function MeldingenUit() {
         >
             <Feather name="bell-off" size={16} color="#fff" />
             <Text style={{ color: '#fff', flex: 1, fontSize: 13 }} numberOfLines={2}>
-                Meldingen staan uit: je merkt niet als iemand je tagt of een bericht stuurt.
-                {stand === 'undetermined' ? ' Tik om ze aan te zetten.' : ' Tik om ze in Instellingen aan te zetten.'}
+                Meldingen staan uit, dus je mist tags en berichten.
+                {magVragen ? ' Tik om ze aan te zetten.' : ' Tik voor Instellingen.'}
             </Text>
             <Feather name="chevron-right" size={18} color="#fff" />
         </TouchableOpacity>
