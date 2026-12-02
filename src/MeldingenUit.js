@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, Linking, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import * as Device from 'expo-device';
 import { Feather } from '@expo/vector-icons';
 import { registerForPush } from './push';
 
@@ -19,7 +18,6 @@ export default function MeldingenUit() {
     const [stand, setStand] = useState(null); // null | 'granted' | 'denied' | 'undetermined'
 
     const kijk = useCallback(async () => {
-        if (!Device.isDevice) return;
         try {
             const { status } = await Notifications.getPermissionsAsync();
             setStand((oud) => {
