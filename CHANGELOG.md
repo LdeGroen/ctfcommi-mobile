@@ -3,6 +3,16 @@
 Per versie, in gewone taal — bedoeld om uit te kunnen putten voor de
 "Wat is er nieuw"-tekst in de App Store en Google Play. De nieuwste bovenaan.
 
+## 0.1.41 — 2 december 2026
+
+- **Staan meldingen uit, dan zie je dat.** Bovenaan de gesprekkenlijst staat
+  dan een balk. Tik erop om meldingen aan te zetten, of om naar de instellingen
+  te gaan als je ze eerder had geweigerd. Zonder meldingen merk je niet dat
+  iemand je tagt.
+- **Een melding voor jou persoonlijk blijft staan.** Een privébericht of een
+  tag wordt niet meer vervangen door het volgende bericht in een kanaal, en
+  verdwijnt ook niet als de samenvatting "je hebt n nieuwe berichten" komt.
+
 ## 0.1.40 — 23 november 2026
 
 - **Onder de motorkap gelijkgetrokken met Commi op de computer.** Tijden,

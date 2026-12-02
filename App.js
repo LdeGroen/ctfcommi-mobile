@@ -185,7 +185,10 @@ export default function App() {
         if (melding?.request?.content?.data?.type !== 'chat_samenvatting') return;
         const staande = await Notifications.getPresentedNotificationsAsync();
         await Promise.all(staande
-          .filter((n) => n?.request?.content?.data?.type !== 'chat_samenvatting')
+          // Een persoonlijke melding (privébericht of tag) blijft staan: die
+          // telt niet mee in de samenvatting en mag niet verdwijnen.
+          .filter((n) => n?.request?.content?.data?.type !== 'chat_samenvatting'
+            && !n?.request?.content?.data?.persoonlijk)
           .map((n) => Notifications.dismissNotificationAsync(n.request.identifier)));
       } catch (e) { /* opruimen mag nooit een melding in de weg zitten */ }
     });

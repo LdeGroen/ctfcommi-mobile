@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, useColorScheme } from 'react-native';
 import { Row } from './ConversationsScreen';
 import MessageView, { theme as berichtThema } from '../src/MessageView';
+import MeldingenUit from '../src/MeldingenUit';
 
 /**
  * Gebaren-test (alleen in een test-APK, zie src/testschermen.js).
@@ -78,6 +79,7 @@ export default function GebarenTestScreen() {
       {stand === 'gesprekken' ? (
         <FlatList
           data={gesprekken}
+          ListHeaderComponent={<MeldingenUit />}
           keyExtractor={(x) => String(x.id)}
           onScroll={(e) => setLog((l) => (l.startsWith('scroll') ? `scroll y=${Math.round(e.nativeEvent.contentOffset.y)}` : l))}
           onScrollBeginDrag={() => meld('scroll begint')}
