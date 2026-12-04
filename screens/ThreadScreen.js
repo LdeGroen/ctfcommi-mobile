@@ -173,6 +173,16 @@ export default function ThreadScreen({ route, navigation }) {
   // Bewaren kon in een thread nog niet op de telefoon, terwijl juist daar de
   // dingen staan die je later terug wilt zoeken.
   const deel = useCallback((msg) => navigation.navigate('Delen', { bericht: msg }), [navigation]);
+  // Staat er een notitie of lijstje bovenaan (thread onder een notitie, sinds
+  // 0.1.42), dan open je hem hier net als in het gesprek en vink je hier af.
+  const openNote = useCallback((item) => navigation.navigate('NoteEditor', { note: item, convId, members }), [navigation, convId, members]);
+  const toggleTodo = useCallback(async (note, todoItem) => {
+    try { setParent(await chat.toggleTodo(note.id, todoItem.id)); } catch {}
+  }, []);
+  // Terug uit de notitie-editor: de notitie bovenaan opnieuw ophalen.
+  useEffect(() => navigation.addListener('focus', async () => {
+    try { const res = await chat.listReplies(parentId); setParent(res.parent); } catch {}
+  }), [navigation, parentId]);
   const saveForLater = useCallback(async (msg) => {
     try {
       const r = await chat.toggleSave(msg.id);
@@ -223,7 +233,7 @@ export default function ThreadScreen({ route, navigation }) {
 
   const Header = () => (
     <View>
-      {parent && <MessageView item={parent} c={c} me={me} onReact={handleReact} onSave={saveForLater} onEdit={startEdit} onDelete={handleDelete} members={members} onShare={deel} />}
+      {parent && <MessageView item={parent} c={c} me={me} onReact={handleReact} onSave={saveForLater} onEdit={startEdit} onDelete={handleDelete} members={members} onShare={deel} onOpenNote={openNote} onToggleTodo={toggleTodo} />}
       <Text style={[styles.divider, { color: c.muted, borderColor: c.border }]}>
         {replies.length} {replies.length === 1 ? 'antwoord' : 'antwoorden'}
       </Text>
