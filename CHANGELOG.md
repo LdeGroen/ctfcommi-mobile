@@ -3,6 +3,15 @@
 Per versie, in gewone taal — bedoeld om uit te kunnen putten voor de
 "Wat is er nieuw"-tekst in de App Store en Google Play. De nieuwste bovenaan.
 
+## 0.1.42 — 4 december 2026
+
+- **Foto's en bestanden versturen werkt weer.** In de vorige twee versies
+  bleef een bericht met een foto of bijlage hangen op "Niet verstuurd". Je
+  profielfoto aanpassen ging om dezelfde reden mis.
+- **Reageren onder een notitie of lijstje.** Onder elke notitie en elk lijstje
+  staat nu "Reageren in thread", net als onder een bericht. In de thread staat
+  de notitie bovenaan; je kunt hem daar ook openen en afvinken.
+
 ## 0.1.41 — 2 december 2026
 
 - **Staan meldingen uit, dan zie je dat.** Bovenaan de gesprekkenlijst staat
