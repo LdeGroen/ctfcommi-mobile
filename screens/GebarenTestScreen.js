@@ -3,6 +3,8 @@ import { View, Text, FlatList, TouchableOpacity, StyleSheet, useColorScheme } fr
 import { Row } from './ConversationsScreen';
 import MessageView, { theme as berichtThema } from '../src/MessageView';
 import MeldingenUit from '../src/MeldingenUit';
+import { Asset } from 'expo-asset';
+import { apiFetch } from '../src/api';
 
 /**
  * Gebaren-test (alleen in een test-APK, zie src/testschermen.js).
@@ -49,7 +51,36 @@ function nepBerichten() {
       reactions: [],
     });
   }
+  // Een notitie en een lijstje, om de threadlink eronder te zien (0.1.42).
+  lijst.push({
+    id: 101, kind: 'note', note_type: 'todo', title: 'Boodschappen try-out', user: { id: 1, name: 'Bram' },
+    created_at: new Date(nu).toISOString(), reply_count: 2,
+    todos: [{ id: 1, text: 'Koffie', done: true, position: 1 }, { id: 2, text: 'Bekers', done: false, position: 2 }],
+  });
+  lijst.push({
+    id: 102, kind: 'note', note_type: 'note', title: 'Afspraken', body: 'Om **19:00** verzamelen bij het café.',
+    user: { id: 2, name: 'Christiaan' }, created_at: new Date(nu).toISOString(), reply_count: 0,
+  });
   return lijst.reverse(); // omgekeerde lijst: nieuwste eerst
+}
+
+/**
+ * Stuurt een echt bestand (het app-icoon, als file://) als FormData naar de
+ * backend, zonder in te loggen. Het antwoord is dan 401 -- en dat is goed:
+ * het bewijst dat het formulier de deur uit ging. In 0.1.40/0.1.41 kwam het
+ * niet zover ("Unsupported FormDataPart implementation").
+ */
+async function proefUpload() {
+  const [icoon] = await Asset.loadAsync(require('../assets/icon.png'));
+  const fd = new FormData();
+  fd.append('body', 'proef');
+  fd.append('attachments[]', { uri: icoon.localUri, name: 'icon.png', type: 'image/png' });
+  try {
+    await apiFetch('/api/chat/conversations/0/messages', { method: 'POST', body: fd });
+    return 'upload: onverwacht gelukt';
+  } catch (e) {
+    return `upload: ${e.status ? `server antwoordde ${e.status}` : `FOUT ${e.message}`}`;
+  }
 }
 
 export default function GebarenTestScreen() {
@@ -73,6 +104,9 @@ export default function GebarenTestScreen() {
             <Text style={[st.knopTekst, stand === s && { color: '#fff' }]}>{s}</Text>
           </TouchableOpacity>
         ))}
+        <TouchableOpacity onPress={async () => { meld('upload bezig'); meld(await proefUpload()); }} style={st.knop}>
+          <Text style={st.knopTekst}>upload</Text>
+        </TouchableOpacity>
         <Text testID="log" style={[st.log, { color: c.text }]} numberOfLines={1}>{log}</Text>
       </View>
 

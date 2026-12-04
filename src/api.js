@@ -24,12 +24,50 @@ export async function clearToken() { cachedToken = null; await SecureStore.delet
 let bijSessieEinde = null;
 export function opSessieVerlopen(fn) { bijSessieEinde = fn; }
 
+/**
+ * Een formulier met bestanden gaat via XMLHttpRequest, niet via fetch.
+ *
+ * Sinds Expo SDK 58 (Commi 0.1.40) is de globale fetch die van Expo
+ * (expo/fetch), en die kent een bestand als { uri, name, type } niet: hij gooit
+ * "Unsupported FormDataPart implementation". Zo stuurde 0.1.40 en 0.1.41 geen
+ * enkele foto of bijlage. XMLHttpRequest loopt nog via de netwerklaag van
+ * React Native zelf, en die leest het bestand van de uri zoals altijd.
+ */
+function verstuurFormulier(url, { method = 'POST', headers = {}, body }) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url);
+    Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+    xhr.onload = () => {
+      const kop = {};
+      (xhr.getAllResponseHeaders() || '').trim().split(/[\r\n]+/).forEach((regel) => {
+        const i = regel.indexOf(':');
+        if (i > 0) kop[regel.slice(0, i).trim().toLowerCase()] = regel.slice(i + 1).trim();
+      });
+      const tekst = xhr.responseText ?? '';
+      resolve({
+        status: xhr.status,
+        ok: xhr.status >= 200 && xhr.status < 300,
+        headers: { get: (n) => kop[String(n).toLowerCase()] ?? null },
+        json: async () => JSON.parse(tekst),
+        text: async () => tekst,
+      });
+    };
+    xhr.onerror = () => reject(new Error('Geen verbinding met de server.'));
+    xhr.ontimeout = () => reject(new Error('De server reageerde niet op tijd.'));
+    xhr.send(body);
+  });
+}
+
 export async function apiFetch(path, options = {}) {
   const token = await getToken();
   const headers = { Accept: 'application/json', ...(options.headers || {}) };
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
-  const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  const isFormulier = options.body instanceof FormData;
+  if (options.body && !isFormulier) headers['Content-Type'] = 'application/json';
+  const res = isFormulier
+    ? await verstuurFormulier(`${API_URL}${path}`, { ...options, headers })
+    : await fetch(`${API_URL}${path}`, { ...options, headers });
 
   // Sanctum-tokens leven een maand. Verlopen of ingetrokken: opruimen en
   // meteen terug naar inloggen.
