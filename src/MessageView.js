@@ -225,6 +225,16 @@ function MessageView({ item, c, onOpenThread, onReact, me, onEdit, onDelete, onO
             ↪ Kopie uit {herkomst(item.gedeeld)}{item.gedeeld.user?.name ? `, van ${item.gedeeld.user.name}` : ''}
           </Text>
         ) : null}
+        {/* Ook onder een notitie of lijstje kun je een thread beginnen. In de
+            thread zelf staat de notitie bovenaan en ontbreekt deze link. */}
+        {onOpenThread && (
+          <TouchableOpacity onPress={() => onOpenThread(item)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+            <Text style={{ color: '#6366f1', marginTop: 6, fontSize: 13 }}>
+              <Feather name="message-square" size={13} color="#6366f1" />{' '}
+              {item.reply_count > 0 ? `${item.reply_count} ${item.reply_count === 1 ? 'antwoord' : 'antwoorden'}` : 'Reageren in thread'}
+            </Text>
+          </TouchableOpacity>
+        )}
       </TouchableOpacity>
     );
   }
