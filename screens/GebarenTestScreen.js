@@ -65,13 +65,18 @@ function nepBerichten() {
 }
 
 /**
- * Stuurt een echt bestand (het app-icoon, als file://) als FormData naar de
+ * Stuurt een echt bestand (een icoon, als file://) als FormData naar de
  * backend, zonder in te loggen. Het antwoord is dan 401 -- en dat is goed:
  * het bewijst dat het formulier de deur uit ging. In 0.1.40/0.1.41 kwam het
  * niet zover ("Unsupported FormDataPart implementation").
  */
 async function proefUpload() {
-  const [icoon] = await Asset.loadAsync(require('../assets/icon.png'));
+  // Eerst naar een echt bestand in de cache (file://), zoals de fotokiezer
+  // aanlevert. Een meegebundelde afbeelding heeft in een release-build geen
+  // pad, alleen een resourcenaam -- daar viel de eerste proef op.
+  const icoon = Asset.fromURI('https://commi.cafetheaterfestival.nl/apple-touch-icon.png');
+  await icoon.downloadAsync();
+  if (!String(icoon.localUri).startsWith('file:')) return `upload: geen bestand (${icoon.localUri})`;
   const fd = new FormData();
   fd.append('body', 'proef');
   fd.append('attachments[]', { uri: icoon.localUri, name: 'icon.png', type: 'image/png' });
